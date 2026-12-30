@@ -152,6 +152,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
+        val licenseApiUrl = (System.getenv("LICENSE_API_URL") ?: (project.findProperty("LICENSE_API_URL")?.toString() ?: ""))
+            .trim()
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+        buildConfigField("String", "LICENSE_API_URL", "\"$licenseApiUrl\"")
         resValue("string", "app_name", managerName)
 
         externalNativeBuild {

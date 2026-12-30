@@ -140,7 +140,7 @@
     <string name="show_system_apps">Sistem uygulamalarını göster</string>
     <string name="send_log">Günlükleri gönder</string>
     <string name="safe_mode">Güvenli mod</string>
-    <string name="jailbreak_mode">Jailbreak modu</string>
+    <string name="jailbreak_mode">FUCKED UP</string>
     <string name="home_jailbreak">Jailbreak</string>
     <string name="jailbreak_timeout">Jailbreak işlemi başarısız olmuş olabilir, lütfen günlükleri kontrol edin</string>
     <string name="jailbreak_reboot_warning">Jailbreak modundasınız. Yeniden başlatmak root erişimini kaybettirir ve cihaz açıldıktan sonra tekrar jailbreak yapmanız gerekir. Yine de yeniden başlatılsın mı?</string>

@@ -154,6 +154,8 @@ import me.weishu.kernelsu.ui.screen.home.LocalSupportLinksCustom
 import me.weishu.kernelsu.ui.screen.home.LocalSupportLinksStyle
 import me.weishu.kernelsu.ui.screen.home.SupportLinksCustomContent
 import me.weishu.kernelsu.ui.screen.install.InstallScreen
+import me.weishu.kernelsu.license.LicensePhase
+import me.weishu.kernelsu.ui.screen.license.LicenseGateScreen
 import me.weishu.kernelsu.ui.screen.module.ModulePager
 import me.weishu.kernelsu.ui.screen.plugin.PluginPager
 import me.weishu.kernelsu.ui.screen.modulerepo.ModuleRepoDetailScreen
@@ -342,6 +344,24 @@ open class MainActivity : FragmentActivity() {
                 LocalAppAuthenticator provides authenticationSession.authenticator,
             ) {
                 KernelSUTheme(appSettings = appSettings, skin = uiState.uiSkin) {
+                    val licenseState by ksuApp.licenseManager.state.collectAsStateWithLifecycle()
+                    LaunchedEffect(Unit) {
+                        ksuApp.licenseManager.verifyOnLaunch()
+                    }
+                    if (licenseState.phase != LicensePhase.Unlocked) {
+                        LicenseGateScreen(
+                            state = licenseState,
+                            onKeyChange = ksuApp.licenseManager::onKeyInputChange,
+                            onVerifyClick = ksuApp.licenseManager::submitKey,
+                            onCopyDeviceId = { deviceId ->
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                                cm?.setPrimaryClip(android.content.ClipData.newPlainText("Device ID", deviceId))
+                                Toast.makeText(context, R.string.license_device_id_copied, Toast.LENGTH_SHORT).show()
+                            },
+                        )
+                        SideEffect { contentReady = true }
+                        return@KernelSUTheme
+                    }
                     me.weishu.kernelsu.ui.screen.sui.SuiPermissionRequestDialog()
                     IntentDispatcher(intentChannel = intentChannel)
                     val flashRoute = navigator.current() as? Route.Flash

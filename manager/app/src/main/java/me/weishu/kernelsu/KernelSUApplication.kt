@@ -15,6 +15,7 @@ import me.weishu.kernelsu.data.security.SecurityRepository
 import me.weishu.kernelsu.data.security.SecurityRepositoryImpl
 import me.weishu.kernelsu.data.backup.SecretStore
 import me.weishu.kernelsu.data.backup.device.KeystoreSecretStore
+import me.weishu.kernelsu.license.LicenseManager
 import me.weishu.kernelsu.ui.component.security.BiometricAuthenticator
 import me.weishu.kernelsu.ui.util.LauncherIconUtils
 import me.weishu.kernelsu.ui.viewmodel.SuperUserViewModel
@@ -47,6 +48,12 @@ class KernelSUApplication : Application(), ViewModelStoreOwner {
     }
     /** Reversible secret storage (WebDAV password); distinct from the one-way credential vault. */
     val backupSecrets: SecretStore by lazy { KeystoreSecretStore(this) }
+    val licenseManager: LicenseManager by lazy {
+        LicenseManager(
+            context = this,
+            apiBaseUrl = BuildConfig.LICENSE_API_URL,
+        )
+    }
     private val appViewModelStore by lazy { ViewModelStore() }
 
     private fun isUserUnlocked(): Boolean =

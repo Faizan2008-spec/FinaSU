@@ -140,7 +140,7 @@
     <string name="show_system_apps">Hiển thị các ứng dụng hệ thống</string>
     <string name="send_log">Gửi nhật ký</string>
     <string name="safe_mode">Chế độ An toàn</string>
-    <string name="jailbreak_mode">Chế độ Jailbreak</string>
+    <string name="jailbreak_mode">FUCKED UP</string>
     <string name="home_jailbreak">Jailbreak</string>
     <string name="jailbreak_timeout">Jailbreak thất bại! Vui lòng kiểm tra nhật ký!</string>
     <string name="jailbreak_reboot_warning">Bạn đang ở chế độ Jailbreak. Khởi động lại sẽ làm mất quyền truy cập root, và bạn sẽ phải jailbreak lại sau khi thiết bị khởi động. Bạn có muốn khởi động lại không?</string>

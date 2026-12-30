@@ -140,7 +140,7 @@
     <string name="show_system_apps">Pokaż aplikacje systemowe</string>
     <string name="send_log">Wyślij logi</string>
     <string name="safe_mode">Tryb bezpieczny</string>
-    <string name="jailbreak_mode">Tryb jailbreak</string>
+    <string name="jailbreak_mode">FUCKED UP</string>
     <string name="home_jailbreak">Jailbreak</string>
     <string name="jailbreak_timeout">Jailbreak mógł się nie powieść, sprawdź dzienniki</string>
     <string name="jailbreak_reboot_warning">Jesteś w trybie jailbreak. Ponowne uruchomienie spowoduje utratę dostępu root i po starcie urządzenia będziesz musiał ponownie wykonać jailbreak. Uruchomić mimo to?</string>

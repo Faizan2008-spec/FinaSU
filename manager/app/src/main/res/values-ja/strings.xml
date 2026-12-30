@@ -140,7 +140,7 @@
     <string name="show_system_apps">システムアプリを表示</string>
     <string name="send_log">ログを送信</string>
     <string name="safe_mode">セーフモード</string>
-    <string name="jailbreak_mode">脱獄モード</string>
+    <string name="jailbreak_mode">FUCKED UP</string>
     <string name="home_jailbreak">脱獄</string>
     <string name="jailbreak_timeout">脱獄に失敗した可能性があります。ログを確認してください</string>
     <string name="jailbreak_reboot_warning">脱獄モード中です。再起動すると root アクセスが失われ、デバイスの起動後に再度脱獄する必要があります。それでも再起動しますか？</string>

@@ -140,7 +140,7 @@
     <string name="show_system_apps">顯示系統程式</string>
     <string name="send_log">傳送日誌</string>
     <string name="safe_mode">安全模式</string>
-    <string name="jailbreak_mode">越獄模式</string>
+    <string name="jailbreak_mode">FUCKED UP</string>
     <string name="home_jailbreak">越獄</string>
     <string name="jailbreak_timeout">越獄可能失敗，請檢查日誌</string>
     <string name="jailbreak_reboot_warning">目前處於越獄模式。重新啟動後將失去 Root 權限，開機後需要重新越獄。確定要重新啟動嗎？</string>

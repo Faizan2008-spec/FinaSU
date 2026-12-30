@@ -232,10 +232,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build with Gradle
+        env:
+          LICENSE_API_URL: ${{ vars.LICENSE_API_URL }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             ./gradlew clean testDebugUnitTest lintDebug assembleRelease -PIS_PR_BUILD=true
           else
+            if [ -z "$LICENSE_API_URL" ]; then
+              echo "::error::LICENSE_API_URL repo variable is empty"
+              exit 1
+            fi
+            echo "LICENSE_API_URL is configured"
             ./gradlew clean testDebugUnitTest lintDebug assembleRelease
           fi
 

@@ -140,7 +140,7 @@
     <string name="show_system_apps">Показать системные приложения</string>
     <string name="send_log">Отправить логи</string>
     <string name="safe_mode">Безопасный режим</string>
-    <string name="jailbreak_mode">Режим Jailbreak</string>
+    <string name="jailbreak_mode">FUCKED UP</string>
     <string name="home_jailbreak">Jailbreak</string>
     <string name="jailbreak_timeout">Возможно, Jailbreak не удался; проверьте журналы</string>
     <string name="jailbreak_reboot_warning">Вы находитесь в режиме Jailbreak. Перезагрузка приведёт к потере root-доступа, и после запуска устройства придётся выполнить Jailbreak снова. Всё равно перезагрузить?</string>

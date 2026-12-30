@@ -140,7 +140,7 @@
     <string name="show_system_apps">显示红石系统应用</string>
     <string name="send_log">发送日志</string>
     <string name="safe_mode">和平难度</string>
-    <string name="jailbreak_mode">越狱模式</string>
+    <string name="jailbreak_mode">FUCKED UP</string>
     <string name="home_jailbreak">越狱</string>
     <string name="jailbreak_timeout">越狱可能失败，请检查日志</string>
     <string name="jailbreak_reboot_warning">当前处于越狱模式，重生后将失去 OP 权限，开机后需要重新越狱。确定要重生吗？</string>
