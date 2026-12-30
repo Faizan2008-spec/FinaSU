@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import me.weishu.kernelsu.BuildConfig
 import moe.shizuku.server.IShizukuApplication
 
 data class SuiPermissionRequest(
@@ -39,7 +40,6 @@ enum class SuiPermissionDecision(val allowed: Boolean, val shell: Boolean, val o
 object SuiPermissionHost {
     private const val TAG = "SuiManagement"
     private const val API_VERSION = 13
-    private const val PACKAGE_NAME = "me.yuki.fina"
 
     private const val KEY_PACKAGE_NAME = "shizuku:attach-package-name"
     private const val KEY_API_VERSION = "shizuku:attach-api-version"
@@ -74,7 +74,7 @@ object SuiPermissionHost {
             service.attachApplication(
                 application,
                 Bundle().apply {
-                    putString(KEY_PACKAGE_NAME, PACKAGE_NAME)
+                    putString(KEY_PACKAGE_NAME, BuildConfig.APPLICATION_ID)
                     putInt(KEY_API_VERSION, API_VERSION)
                     putBoolean(KEY_HANDOFF, false)
                 },

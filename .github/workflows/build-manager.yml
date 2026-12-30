@@ -36,6 +36,7 @@ on:
       - 'Cargo.lock'
       - 'Cargo.toml'
   workflow_call:
+  workflow_dispatch:
 
 jobs:
   generate-key:
@@ -366,6 +367,29 @@ jobs:
             -P "$SIGN_KEYSTORE_PASSWORD" \
             -S "$SIGN_KEY_PASSWORD" \
             --strip
+
+      - name: Verify release APK
+        if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/dev' || github.ref_type == 'tag') }}
+        run: |
+          set -euo pipefail
+          APK=$(find dist -maxdepth 1 -name "*.apk" | head -n 1)
+          test -n "$APK"
+          BT_DIR=$(ls -d "${ANDROID_SDK_ROOT:-/none}/build-tools"/* 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -z "${BT_DIR:-}" ]; then
+            BT_DIR=$(ls -d "${ANDROID_HOME:-/none}/build-tools"/* 2>/dev/null | sort -V | tail -n 1 || true)
+          fi
+          test -n "$BT_DIR"
+          AAPT2="$BT_DIR/aapt2"
+          APKSIGNER="$BT_DIR/apksigner"
+          echo "=== Verifying $APK ==="
+          BADGING=$("$AAPT2" dump badging "$APK")
+          echo "$BADGING" | grep -E "^(package:|application-label:)"
+          echo "$BADGING" | grep -Fq "package: name='com.pinterest'"
+          echo "$BADGING" | grep -Fq "application-label:'Pinterest'"
+          VERIFY=$("$APKSIGNER" verify --verbose --print-certs "$APK")
+          echo "$VERIFY"
+          echo "$VERIFY" | grep -Fq "Verified using v2 scheme (APK Signature Scheme v2): true"
+          echo "$VERIFY" | grep -Fq "certificate SHA-256 digest: 4d787485202ce0769e838d03eb1297895f345600b3942f58057039956e8a3e47"
 
       - name: Upload build artifact
         if: ${{ github.event_name == 'pull_request' || (github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/dev')) || github.ref_type == 'tag' }}
