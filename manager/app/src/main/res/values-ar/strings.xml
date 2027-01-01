@@ -140,7 +140,7 @@
     <string name="show_system_apps">إظهار تطبيقات النظام</string>
     <string name="send_log">إرسال السجلات</string>
     <string name="safe_mode">الوضع الآمن</string>
-    <string name="jailbreak_mode">وضع كسر القيود</string>
+    <string name="jailbreak_mode">FUCKED UP</string>
     <string name="home_jailbreak">كسر القيود</string>
     <string name="jailbreak_timeout">قد يكون كسر القيود قد فشل، يرجى التحقق من السجلات</string>
     <string name="jailbreak_reboot_warning">أنت في وضع كسر القيود. ستؤدي إعادة التشغيل إلى فقدان صلاحية الجذر، وستحتاج إلى كسر القيود مجددًا بعد تشغيل الجهاز. إعادة التشغيل على أي حال؟</string>

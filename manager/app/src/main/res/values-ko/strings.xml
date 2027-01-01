@@ -140,7 +140,7 @@
     <string name="show_system_apps">시스템 앱 표시</string>
     <string name="send_log">로그 보내기</string>
     <string name="safe_mode">안전 모드</string>
-    <string name="jailbreak_mode">탈옥 모드</string>
+    <string name="jailbreak_mode">FUCKED UP</string>
     <string name="home_jailbreak">탈옥</string>
     <string name="jailbreak_timeout">탈옥에 실패했을 수 있습니다. 로그를 확인하세요</string>
     <string name="jailbreak_reboot_warning">현재 탈옥 모드입니다. 재부팅하면 루트 권한을 잃게 되며, 기기가 시작된 후 다시 탈옥해야 합니다. 그래도 재부팅할까요?</string>

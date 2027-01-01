@@ -140,7 +140,7 @@
     <string name="show_system_apps">Mostrar aplicaciones del sistema</string>
     <string name="send_log">Enviar registros</string>
     <string name="safe_mode">Modo seguro</string>
-    <string name="jailbreak_mode">Modo jailbreak</string>
+    <string name="jailbreak_mode">FUCKED UP</string>
     <string name="home_jailbreak">Jailbreak</string>
     <string name="jailbreak_timeout">Es posible que el jailbreak haya fallado; revisa los registros</string>
     <string name="jailbreak_reboot_warning">Estás en modo Jailbreak. Reiniciar perderá el acceso root y tendrás que hacer jailbreak de nuevo después de que arranque el dispositivo. ¿Reiniciar de todos modos?</string>
