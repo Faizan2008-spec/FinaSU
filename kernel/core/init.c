@@ -187,7 +187,9 @@ int __init kernelsu_init(void)
     ksu_module_blacklist_init();
     ksu_sulog_init();
     ksu_adb_root_init();
+#ifndef KSU_NO_LSM_HOOKS
     ksu_lsm_hook_init();
+#endif
     ksu_selinux_hide_init();
     ksu_shell_su_adb_only_init();
     ksu_avc_spoof_init();
@@ -322,7 +324,9 @@ void __exit kernelsu_exit(void)
     ksu_shell_su_adb_only_exit();
     ksu_selinux_hide_exit();
     ksu_mvf_exit();
+#ifndef KSU_NO_LSM_HOOKS
     ksu_lsm_hook_exit();
+#endif
     ksu_adb_root_exit();
     ksu_sulog_exit();
     ksu_uts_view_exit();
@@ -345,6 +349,6 @@ MODULE_DESCRIPTION("Android KernelSU");
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
 MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
 MODULE_IMPORT_NS("ANDROID_GKI_VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
-#else
+#elif defined(MODULE_IMPORT_NS)
 MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
 #endif

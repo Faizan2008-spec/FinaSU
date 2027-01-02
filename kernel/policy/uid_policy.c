@@ -4,11 +4,12 @@
 #include <linux/file.h>
 #include <linux/fs.h>
 #include <linux/limits.h>
-#include <linux/mm.h>
+#include "compat/alloc.h"
 #include <linux/poll.h>
 #include <linux/slab.h>
 #include <linux/uaccess.h>
 
+#include "compat/poll.h"
 #include "policy/allowlist.h"
 #include "policy/uid_policy.h"
 #include "uapi/supercall.h"

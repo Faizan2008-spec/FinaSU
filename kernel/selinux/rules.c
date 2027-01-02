@@ -1,3 +1,7 @@
+#ifdef KSU_LEGACY_KVMALLOC
+#include "compat/alloc.h"
+#endif
+
 #include "linux/rcupdate.h"
 #include "security.h"
 #include <linux/uaccess.h>
@@ -21,12 +25,11 @@ struct selinux_policy *backup_sepolicy;
 
 #define ALL NULL
 
-#ifdef KSU_SUSFS_HAS_TYPE_REGISTRATION
-extern int susfs_add_sus_avd_allowed_by_type(u32 s_type, u32 t_type, u32 type, u32 orig_avd_allowed);
-extern int susfs_add_sus_type(const char *secctx, u32 type_value);
+#ifdef KSU_LEGACY_SELINUX
+#include "compat/selinux_policy.h"
 #endif
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0))
+#if defined(KSU_SELINUX_GLOBAL_STATE) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
 extern int avc_ss_reset(u32 seqno);
 #else
 extern int avc_ss_reset(struct selinux_avc *avc, u32 seqno);
@@ -34,7 +37,7 @@ extern int avc_ss_reset(struct selinux_avc *avc, u32 seqno);
 // reset avc cache table, otherwise the new rules will not take effect if already denied
 static void reset_avc_cache(u32 seqno)
 {
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0))
+#if defined(KSU_SELINUX_GLOBAL_STATE) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
     avc_ss_reset(seqno);
     selnl_notify_policyload(seqno);
     selinux_status_update_policyload(seqno);
@@ -45,17 +48,33 @@ static void reset_avc_cache(u32 seqno)
     selinux_status_update_policyload(&selinux_state, seqno);
 #endif
     selinux_xfrm_notify_policyload();
+#ifdef CONFIG_KSU_SUSFS
+    susfs_set_batch_sid();
+#endif
 }
 
 void apply_kernelsu_rules()
 {
+#ifdef KSU_LEGACY_SELINUX
+    struct ksu_legacy_policy transaction;
+    int ret;
+#else
     struct selinux_policy *pol, *old_pol;
+#endif
     struct policydb *db;
 
     if (!getenforce()) {
         pr_info("SELinux permissive or disabled, apply rules!\n");
     }
 
+#ifdef KSU_LEGACY_SELINUX
+    ret = ksu_legacy_policy_begin(&transaction);
+    if (ret) {
+        pr_err("failed to copy SELinux policy: %d\n", ret);
+        return;
+    }
+    db = &transaction.db;
+#else
     mutex_lock(&selinux_state.policy_mutex);
 
     old_pol = rcu_dereference_protected(selinux_state.policy, lockdep_is_held(&selinux_state.policy_mutex));
@@ -89,10 +108,6 @@ void apply_kernelsu_rules()
 
     db = &pol->policydb;
 
-#if !defined(CONFIG_KSU_SUSFS) || !defined(KSU_SUSFS_HAS_TYPE_REGISTRATION)
-    pol->latest_granting = old_pol->latest_granting + 1;
-    if (!ksu_set_original_types(db, backup_sepolicy ? &backup_sepolicy->policydb : NULL, pol->latest_granting))
-        pr_warn("failed to save original type metadata, use backup lookups\n");
 #endif
 
     ksu_type(db, KERNEL_SU_DOMAIN, "domain");
@@ -175,6 +190,22 @@ void apply_kernelsu_rules()
     ksu_allow(db, "zygote", "labeledfs", "filesystem", "unmount");
 #endif
 
+#ifdef KSU_LEGACY_SELINUX
+    if (!ksu_update_sepolicy_len(db, transaction.old_db))
+        reset_avc_cache(ksu_legacy_policy_install(&transaction));
+    ksu_legacy_policy_end(&transaction);
+#else
+    if (ksu_update_sepolicy_len(db, &old_pol->policydb)) {
+        ksu_destroy_sepolicy(pol);
+        goto out_unlock;
+    }
+
+#if !defined(CONFIG_KSU_SUSFS) || !defined(KSU_SUSFS_HAS_TYPE_REGISTRATION)
+    pol->latest_granting = old_pol->latest_granting + 1;
+    if (!ksu_set_original_types(db, backup_sepolicy ? &backup_sepolicy->policydb : NULL, pol->latest_granting))
+        pr_warn("failed to save original type metadata, use backup lookups\n");
+#endif
+
     rcu_assign_pointer(selinux_state.policy, pol);
     synchronize_rcu();
     ksu_destroy_sepolicy(old_pol);
@@ -184,11 +215,9 @@ void apply_kernelsu_rules()
 #else
     reset_avc_cache(pol->latest_granting);
 #endif
-#ifdef CONFIG_KSU_SUSFS
-    susfs_set_batch_sid();
-#endif
 out_unlock:
     mutex_unlock(&selinux_state.policy_mutex);
+#endif
 }
 
 #define KSU_SEPOLICY_MAX_BATCH_SIZE (8U * 1024U * 1024U)
@@ -458,7 +487,11 @@ static int apply_one_sepolicy_cmd(struct policydb *db, const struct sepol_data *
 
 int handle_sepolicy(void __user *user_data, u64 data_len)
 {
+#ifdef KSU_LEGACY_SELINUX
+    struct ksu_legacy_policy transaction;
+#else
     struct selinux_policy *pol, *old_pol;
+#endif
     struct policydb *db;
     struct sepol_batch_cursor cursor;
     u8 *payload;
@@ -488,6 +521,12 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
         pr_info("SELinux permissive or disabled when handle policy!\n");
     }
 
+#ifdef KSU_LEGACY_SELINUX
+    ret = ksu_legacy_policy_begin(&transaction);
+    if (ret)
+        goto out_free;
+    db = &transaction.db;
+#else
     mutex_lock(&selinux_state.policy_mutex);
 
     old_pol = rcu_dereference_protected(selinux_state.policy, lockdep_is_held(&selinux_state.policy_mutex));
@@ -498,6 +537,7 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
         goto out_unlock;
     }
     db = &pol->policydb;
+#endif
 
     cursor.cur = payload;
     cursor.end = payload + (size_t)data_len;
@@ -541,6 +581,16 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
         cmd_index++;
     }
 
+#ifdef KSU_LEGACY_SELINUX
+    ret = ksu_update_sepolicy_len(db, transaction.old_db);
+    if (ret)
+        goto out_drop_new_policy;
+    reset_avc_cache(ksu_legacy_policy_install(&transaction));
+#else
+    ret = ksu_update_sepolicy_len(db, &old_pol->policydb);
+    if (ret)
+        goto out_drop_new_policy;
+
 #if !defined(CONFIG_KSU_SUSFS) || !defined(KSU_SUSFS_HAS_TYPE_REGISTRATION)
     pol->latest_granting = old_pol->latest_granting + 1;
     if (!ksu_advance_original_types(db, &old_pol->policydb, old_pol->latest_granting, pol->latest_granting))
@@ -556,16 +606,19 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
 #else
     reset_avc_cache(pol->latest_granting);
 #endif
-#ifdef CONFIG_KSU_SUSFS
-    susfs_set_batch_sid();
 #endif
     ret = success_cmd_count;
+#ifdef KSU_LEGACY_SELINUX
+out_drop_new_policy:
+    ksu_legacy_policy_end(&transaction);
+#else
     goto out_unlock;
 
 out_drop_new_policy:
     ksu_destroy_sepolicy(pol);
 out_unlock:
     mutex_unlock(&selinux_state.policy_mutex);
+#endif
 out_free:
     kvfree(payload);
 

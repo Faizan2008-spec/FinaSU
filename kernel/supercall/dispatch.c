@@ -1,7 +1,9 @@
+#include "compat/sched.h"
+
 #include <linux/capability.h>
 #include <linux/cred.h>
 #include <linux/kallsyms.h>
-#include <linux/mm.h>
+#include "compat/alloc.h"
 #include <linux/ratelimit.h>
 #include <linux/string.h>
 #include <linux/slab.h>
@@ -658,6 +660,9 @@ static int do_clear_netisolate_events(void __user *arg)
 
 static int do_get_wrapper_fd(void __user *arg)
 {
+#ifdef KSU_NO_FILE_WRAPPER
+    return -EOPNOTSUPP;
+#else
     if (!ksu_file_sid) {
         return -EINVAL;
     }
@@ -669,6 +674,7 @@ static int do_get_wrapper_fd(void __user *arg)
     }
 
     return ksu_install_file_wrapper(cmd.fd);
+#endif
 }
 
 static int do_manage_mark(void __user *arg)
@@ -1137,8 +1143,8 @@ static int do_lookup_symbols(void __user *arg)
     if (cmd.flags || !cmd.count || cmd.count > KSU_LOOKUP_SYMBOLS_MAX)
         return -EINVAL;
 
-    names = kvcalloc(cmd.count, sizeof(*names), GFP_KERNEL);
-    addrs = kvcalloc(cmd.count, sizeof(*addrs), GFP_KERNEL);
+    names = kvmalloc_array(cmd.count, sizeof(*names), GFP_KERNEL | __GFP_ZERO);
+    addrs = kvmalloc_array(cmd.count, sizeof(*addrs), GFP_KERNEL | __GFP_ZERO);
     if (!names || !addrs) {
         ret = -ENOMEM;
         goto out;

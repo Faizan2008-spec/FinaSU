@@ -7,7 +7,7 @@
 #include <linux/pid.h>
 #include <linux/slab.h>
 #include <linux/syscalls.h>
-#include <linux/task_work.h>
+#include "compat/task_work.h"
 #include <linux/uaccess.h>
 #include <linux/version.h>
 
@@ -116,7 +116,11 @@ static void ksu_install_fd_tw_func(struct callback_head *cb)
 #ifndef CONFIG_KSU_HOOK_SUSFS_INLINE
 static int reboot_handler_pre(struct kprobe *p, struct pt_regs *regs)
 {
+#ifdef KSU_ARM64_RAW_SYSCALL
+    struct pt_regs *real_regs = regs;
+#else
     struct pt_regs *real_regs = PT_REAL_REGS(regs);
+#endif
     int magic1 = (int)PT_REGS_SYSCALL_PARM1(real_regs);
     int magic2 = (int)PT_REGS_PARM2(real_regs);
 
