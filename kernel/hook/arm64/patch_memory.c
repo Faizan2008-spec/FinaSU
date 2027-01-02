@@ -38,7 +38,7 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
     p4d = p4d_offset(pgd, addr);
     if (p4d_none(*p4d) || p4d_bad(*p4d))
         goto fail;
-#if defined(p4d_leaf)
+#if defined(p4d_leaf) && !defined(__PAGETABLE_P4D_FOLDED)
     if (p4d_leaf(*p4d)) {
         return __p4d_to_phys(*p4d) + ((addr & ~P4D_MASK));
     }
@@ -69,7 +69,7 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
     if (!pte_present(*pte))
         goto fail;
 
-    return __pte_to_phys(*pte) + ((addr & ~PAGE_MASK));
+    return PFN_PHYS(pte_pfn(*pte)) + (addr & ~PAGE_MASK);
 
 fail:
     *err = -ENOENT;
@@ -92,7 +92,11 @@ fail:
 #define ksu_flush_icache(start, end) caches_clean_inval_pou(start, end)
 #else
 #define ksu_flush_dcache(start, sz) __flush_dcache_area((void *)start, sz)
+#ifdef KSU_ARM64_LEGACY_ICACHE
+#define ksu_flush_icache(start, end) flush_icache_range(start, end)
+#else
 #define ksu_flush_icache(start, end) __flush_icache_range(start, end)
+#endif
 #endif
 
 struct patch_text_info {
@@ -135,7 +139,11 @@ static int ksu_patch_text_nosync(void *dst, void *src, size_t len, int flags)
 
     void *map = set_fixmap_offset(FIX_TEXT_POKE0, phy);
 
+#ifdef KSU_LEGACY_KERNEL_WRITE
+    ret = (int)probe_kernel_write(map, src, len);
+#else
     ret = (int)copy_to_kernel_nofault(map, src, len);
+#endif
 
     clear_fixmap(FIX_TEXT_POKE0);
 

@@ -15,7 +15,7 @@
 #include <linux/jump_label.h>
 #include <linux/kernel.h>
 #include <linux/limits.h>
-#include <linux/mm.h>
+#include "compat/alloc.h"
 #include <linux/module.h>
 #include <linux/mount.h>
 #include <linux/mutex.h>
@@ -23,7 +23,6 @@
 #include <linux/path.h>
 #include <linux/pid.h>
 #include <linux/rcupdate.h>
-#include <linux/refcount.h>
 #include <linux/sched.h>
 #include <linux/signal.h>
 #include <linux/slab.h>
@@ -44,7 +43,10 @@
 #include "ksu.h"
 #include "util.h"
 
-#if defined(__aarch64__) && !defined(CONFIG_KSU_SUSFS_SUS_PATH)
+#if defined(__aarch64__) && defined(__NR_openat2) && !defined(CONFIG_KSU_SUSFS_SUS_PATH) &&                            \
+    !defined(KSU_ARM64_RAW_SYSCALL) && !defined(KSU_NO_LSM_HOOKS)
+
+#include <linux/refcount.h>
 
 #ifndef fd_file
 #define fd_file(fd) ((fd).file)
@@ -696,8 +698,10 @@ static bool ph_path_is_marked(int dfd, const char __user *filename, const struct
         lookup |= LOOKUP_BENEATH;
     if (how->resolve & RESOLVE_IN_ROOT)
         lookup |= LOOKUP_IN_ROOT;
+#if defined(RESOLVE_CACHED) && defined(LOOKUP_CACHED)
     if (how->resolve & RESOLVE_CACHED)
         lookup |= LOOKUP_CACHED;
+#endif
     ret = user_path_at(dfd, filename, lookup, &path);
     if (ret)
         return false;

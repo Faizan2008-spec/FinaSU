@@ -6,6 +6,13 @@
 #include "klog.h" // IWYU pragma: keep
 #include "ksu.h"
 
+#ifdef KSU_LEGACY_SELINUX_CRED
+static inline struct task_security_struct *selinux_cred(const struct cred *cred)
+{
+    return cred->security;
+}
+#endif
+
 /*
  * Cached SID values for frequently checked contexts.
  * These are resolved once at init and used for fast u32 comparison
@@ -72,12 +79,19 @@ void setup_ksu_cred(void)
 void setenforce(bool enforce)
 {
 #ifdef CONFIG_SECURITY_SELINUX_DEVELOP
+#ifdef KSU_SELINUX_GLOBAL_STATE
+    WRITE_ONCE(selinux_enforcing, enforce);
+#else
     selinux_state.enforcing = enforce;
+#endif
 #endif
 }
 
 bool getenforce(void)
 {
+#ifdef KSU_SELINUX_GLOBAL_STATE
+    return selinux_enabled && selinux_enforcing;
+#else
 #ifdef CONFIG_SECURITY_SELINUX_DISABLE
     if (selinux_state.disabled) {
         return false;
@@ -88,6 +102,7 @@ bool getenforce(void)
     return selinux_state.enforcing;
 #else
     return true;
+#endif
 #endif
 }
 
